@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuestro Netflix Premium HD</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Work Sans', sans-serif; background:#141414; overflow-x: hidden; }
+    .tab-btn.active { color: #ffffff; font-weight: 700; }
+    .movie-card { transition: transform .25s ease, box-shadow .25s ease; }
+    .movie-card:hover { transform: scale(1.06); z-index: 10; box-shadow: 0 12px 30px rgba(0,0,0,.8); }
+    .hero-fade { background: linear-gradient(90deg, #141414 0%, #141414 35%, rgba(20,20,20,0.6) 60%, rgba(20,20,20,0) 100%), linear-gradient(0deg, #141414 0%, rgba(20,20,20,0) 40%); }
+    .fade-in { animation: fadeIn .3s ease both; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(8px);} to {opacity:1; transform:none;} }
+  </style>
+</head>
+<body class="min-h-screen w-full text-white flex flex-col justify-between">
+
+  <!-- REPRODUCTORES DE AUDIO -->
+  <audio id="audio-me" loop><source src="musica/musica_yo.mp3" type="audio/mpeg"></audio>
+  <audio id="audio-her" loop><source src="musica/musica_ella.mp3" type="audio/mpeg"></audio>
+  <audio id="audio-us" loop><source src="musica/musica_nosotros.mp3" type="audio/mpeg"></audio>
+
+  <!-- ===================== 1. SELECCIÓN DE PERFIL ===================== -->
+  <section id="profile-view" class="w-full flex flex-col items-center justify-center px-5 py-16 min-h-screen z-40 relative">
+    <h1 class="text-center mb-14 font-bold text-3xl sm:text-4xl tracking-wide">¿Quién está viendo?</h1>
+    <div class="flex flex-wrap justify-center gap-10 fade-in">
+      <button type="button" class="group flex flex-col items-center gap-3" onclick="showView('me')">
+        <img class="w-32 h-32 sm:w-36 sm:h-36 rounded-md object-cover border-2 border-transparent group-hover:scale-105 group-hover:border-white transition duration-300" src="fotos/perfil_yo.jpg" alt="Yo">
+        <span class="text-gray-400 group-hover:text-white font-medium text-lg transition">Yo</span>
+      </button>
+      <button type="button" class="group flex flex-col items-center gap-3" onclick="showView('her')">
+        <img class="w-32 h-32 sm:w-36 sm:h-36 rounded-md object-cover border-2 border-transparent group-hover:scale-105 group-hover:border-white transition duration-300" src="fotos/perfil_ella.jpg" alt="Ella">
+        <span class="text-gray-400 group-hover:text-white font-medium text-lg transition">Ella</span>
+      </button>
+      <button type="button" class="group flex flex-col items-center gap-3" onclick="showView('us')">
+        <img class="w-32 h-32 sm:w-36 sm:h-36 rounded-md object-cover border-2 border-transparent group-hover:scale-105 group-hover:border-white transition duration-300" src="fotos/perfil_nosotros.jpg" alt="Nosotros">
+        <span class="text-gray-400 group-hover:text-white font-bold text-lg transition">Nosotros</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== 2. INTERFAZ PRINCIPAL (ESTILO TV) ===================== -->
+  <div id="app-view" class="hidden min-h-screen w-full flex fade-in">
+    
+    <!-- BARRA LATERAL DE ICONOS -->
+    <aside class="w-16 md:w-20 fixed inset-y-0 left-0 bg-black/40 backdrop-blur-md flex flex-col items-center justify-between py-6 z-30 border-r border-zinc-800/20">
+      <div class="flex flex-col items-center gap-8 w-full">
+        <i data-lucide="heart" class="text-[#E50914] fill-current w-7 h-7 mb-4"></i>
+        <button onclick="backToProfiles()" class="text-gray-400 hover:text-white transition p-2 rounded-lg" title="Buscar"><i data-lucide="search" class="w-5 h-5"></i></button>
+        <button class="text-white bg-zinc-800/80 p-2 rounded-lg" title="Inicio"><i data-lucide="home" class="w-5 h-5"></i></button>
+        <button class="text-gray-400 hover:text-white transition p-2 rounded-lg" title="Películas"><i data-lucide="clapperboard" class="w-5 h-5"></i></button>
+        <button class="text-gray-400 hover:text-white transition p-2 rounded-lg" title="Mi Lista"><i data-lucide="plus" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex flex-col items-center gap-6">
+        <button type="button" onclick="toggleMuteMenu()" class="text-gray-400 hover:text-white transition p-2" title="Silenciar Fondo">
+          <i id="mute-icon" data-lucide="volume-2" class="w-5 h-5"></i>
+        </button>
+        <button onclick="backToProfiles()" title="Cambiar Perfil">
+          <img id="nav-avatar" class="w-8 h-8 rounded object-cover border border-zinc-700" src="fotos/perfil_nosotros.jpg">
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL DERECHO -->
+    <div class="flex-1 pl-16 md:pl-20 w-full min-h-screen flex flex-col">
+      
+      <!-- MENU SUPERIOR HORIZONTAL -->
+      <header class="w-full absolute top-0 left-0 pl-20 pr-6 md:pr-12 py-5 flex items-center justify-between z-30 bg-gradient-to-b from-black/80 to-transparent">
+        <div class="flex items-center gap-6 lg:gap-8 text-sm font-medium text-gray-300">
+          <span id="app-logo-text" class="font-black text-xl tracking-tighter text-[#E50914] mr-2">NETFLIX</span>
+          <ul id="category-tabs" class="flex gap-5 lg:gap-7">
+            <!-- Pestañas dinámicas -->
+          </ul>
+        </div>
+        
+        <div class="flex items-center gap-5 text-gray-300">
+          <i data-lucide="search" class="w-5 h-5 cursor-pointer hover:text-white transition"></i>
+          <i data-lucide="bell" class="w-5 h-5 cursor-pointer hover:text-white transition relative">
+            <span class="absolute top-0 right-0 w-2 h-2 bg-[#E50914] rounded-full"></span>
+          </i>
+          <span class="text-xs font-semibold bg-zinc-800 px-2 py-0.5 rounded cursor-pointer hidden sm:inline" onclick="backToProfiles()">CERRAR SESIÓN</span>
+        </div>
+      </header>
+
+      <!-- BANNER DE ENTRADA INMERSIVO (VIDEO DINÁMICO) -->
+      <section class="relative w-full h-[75vh] md:h-[80vh] bg-black overflow-hidden flex items-center">
+        <!-- Quitamos el source fijo para actualizarlo dinámicamente desde JavaScript -->
+        <video id="banner-video" class="absolute inset-0 w-full h-full object-cover" autoplay loop muted playsinline>
+          <source id="banner-video-source" src="" type="video/mp4">
+        </video>
+        <div class="hero-fade absolute inset-0 z-10"></div>
+        
+        <div class="relative z-20 max-w-2xl px-6 md:px-12 flex flex-col gap-3 mt-12">
+          <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-zinc-400">
+            <i data-lucide="clapperboard" class="w-4 h-4 text-[#E50914] fill-current"></i> SERIE ORIGINAL
+          </div>
+          <h1 id="banner-title" class="font-black text-4xl sm:text-5xl md:text-6xl text-white tracking-tight drop-shadow-lg leading-tight">LO MEJOR QUE TENGO</h1>
+          <p id="banner-desc" class="text-gray-300 text-sm sm:text-base max-w-lg drop-shadow line-clamp-7">Desde que te conocí, algo dentro de mí cambió. Lo que comenzó con un pequeño escalofrío terminó convirtiéndose en la historia más bonita de mi vida. Entre buenos días, miradas, besos y momentos inolvidables, descubrí que quizás la eternidad no es vivir para siempre, sino tener una vida entera para amarte. Porque el destino nos hizo encontrarnos… y ahora quiero vivir nuestra historia contigo.</p>
+          
+          <div class="flex items-center gap-3 mt-4">
+            <button type="button" onclick="openMovie(0)" class="bg-white text-black font-bold px-6 py-2.5 rounded flex items-center gap-2 hover:bg-white/80 transition shadow-lg text-sm sm:text-base">
+              <i data-lucide="play" class="w-5 h-5 fill-current"></i> Reproducir
+            </button>
+            <button type="button" onclick="openMovie(0)" class="bg-zinc-500/40 text-white font-semibold px-5 py-2.5 rounded flex items-center gap-2 hover:bg-zinc-500/60 backdrop-blur-sm transition text-sm sm:text-base">
+              <i data-lucide="info" class="w-5 h-5"></i> Más información
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILA DE PELÍCULAS / TENDENCIAS -->
+      <section class="px-6 md:px-12 -mt-20 md:-mt-24 pb-16 relative z-20">
+        <h2 id="section-title" class="font-bold text-lg sm:text-xl md:text-2xl mb-4 tracking-wide text-zinc-200">Tendencias</h2>
+        <div id="movie-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <!-- Tarjetas inyectadas dinámicamente -->
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== 3. REPRODUCTOR MODAL OPTIMIZADO PARA HD ===================== -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/95" role="dialog">
+    <div class="relative w-full max-w-3xl rounded-xl overflow-hidden bg-zinc-900 shadow-2xl">
+      <button type="button" onclick="closeMovie()" class="absolute top-4 right-4 z-50 w-10 h-10 rounded-full flex items-center justify-center bg-black/60 hover:bg-black text-white transition">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+      <div class="w-full aspect-video bg-black">
+        <video id="modal-video" class="w-full h-full object-contain" style="image-rendering: -webkit-optimize-contrast;" controls autoplay playsinline>
+          <source id="video-source" src="" type="video/mp4">
+        </video>
+      </div>
+      <div class="p-5 bg-zinc-900">
+        <h3 id="modal-title" class="font-bold text-xl text-white"></h3>
+        <p id="modal-desc" class="mt-1 text-gray-400 text-sm"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 4. BASE DE DATOS Y EVENTOS JS ===================== -->
+  <script>
+    lucide.createIcons();
+
+    let currentProfile = 'us';
+    let isMuted = false;
+
+    // BASE DE DATOS ACTUALIZADA CON LOS VIDEOS DE BANNER ASIGNADOS A CADA PERFIL
+    const profileData = {
+      us: {
+        logo: "NUESTRO NETFLIX",
+        avatar: "fotos/perfil_nosotros.jpg",
+        bannerVideo: "videos/banner_nosotros.mp4", // Video principal para Nosotros
+        bannerTitle: "LO MEJOR QUE TENGO",
+        bannerDesc: "Desde que te conocí, algo dentro de mí cambió. Lo que comenzó con un pequeño escalofrío terminó convirtiéndose en la historia más bonita de mi vida. Entre buenos días, miradas, besos y momentos inolvidables, descubrí que quizás la eternidad no es vivir para siempre, sino tener una vida entera para amarte. Porque el destino nos hizo encontrarnos… y ahora quiero vivir nuestra historia contigo.",
+        sectionTitle: "Tendencias para nosotros",
+        categories: ['Inicio', 'Románticas', 'Aventuras', 'Mi Lista'],
+        movies: [
+          { title: "1. Los días en los que me enamoré", desc: "Una colección de momentos que, poco a poco y sin darme cuenta, hicieron que mi corazón te eligiera. Cada sonrisa, cada mirada y cada instante compartido fueron pequeñas razones para enamorarme de ti un poco más.", file: "videos/comienzo.mp4", cat: "Románticas", img: "fotos/comienzo.jpg" },
+          { title: "2. El día en que decidí que eras el amor de mi vida", desc: "Hay momentos que cambian una historia para siempre. Y hubo un día en el que entendí que ya no quería imaginar mi vida sin ti, que entre tantas personas y tantos caminos, eras tú a quien quería tener a mi lado.", file: "videos/cita.mp4", cat: "Románticas", img: "fotos/cita.jpg" },
+          { title: "3. Nuestras citas, nuestros pequeños mundos", desc: "Cada salida, cada conversación y cada lugar que compartimos se convirtió en una pequeña historia que solo nosotros conocemos. Porque no necesitábamos un plan perfecto; estar juntos siempre fue suficiente para hacer especial cualquier momento.", file: "videos/carretera.mp4", cat: "Aventuras", img: "fotos/carretera.jpg" },
+          { title: "4. El mundo que descubrimos juntos", desc: "Cada viaje nos llevó a un lugar diferente, pero todos terminaron teniendo algo en común: tú y yo, compartiendo nuevas aventuras y creando recuerdos que quiero guardar para siempre. Porque cualquier destino es mejor cuando lo recorremos juntos.", file: "videos/aniversario.mp4", cat: "Románticas", img: "fotos/aniversario.jpg" },
+          { title: "5. Nuestra historia: tú y yo", desc: "Dos personas con historias diferentes que, en algún momento, tuvieron la suerte de encontrarse. Desde entonces hemos escrito juntos nuestros propios capítulos, llenos de momentos, aprendizajes, risas y amor. Y esta historia todavía tiene mucho por contar.", file: "videos/noche.mp4", cat: "Románticas", img: "fotos/noche.jpg" },
+          { title: "6. Próximamente... Lo mejor está por venir", desc: "sta historia todavía no termina. Aún nos quedan muchos lugares por conocer, sueños por cumplir, aventuras por vivir y recuerdos por crear. Lo que hemos vivido hasta ahora es solo una parte de nuestra película, porque estoy seguro de que nuestros mejores capítulos todavía están por escribirse.", file: "videos/baile.mp4", cat: "Aventuras", img: "fotos/baile.jpg" }
+        ]
+      },
+      me: {
+        logo: "NETFLIX - ÉL",
+        avatar: "fotos/perfil_yo.jpg",
+        bannerVideo: "videos/banner_yo.mp4", // Video principal para Yo
+        bannerTitle: "ME ENAMORE DE TI",
+        bannerDesc: "Me enamoré de ti sin darme cuenta, y ahora no puedo dejar de pensarte. Te convertiste en mi pensamiento favorito y en la persona con la que quiero compartir todos mis días.",
+        sectionTitle: "Agregados recientemente por mí",
+        categories: ['Inicio', 'Trabajo', 'Hobbies'],
+        movies: [
+          { title: "Los días en los que me enamoré", desc: "Sin darme cuenta, cada momento a tu lado hizo que te quisiera un poquito más. Entre sonrisas, miradas y pequeños instantes, fui descubriendo que mi corazón ya te había elegido. Porque enamorarme de ti no fue un solo momento... fueron todos esos días que compartimos juntos.", file: "videos/mis_proyectos.mp4", cat: "Trabajo", img: "fotos/mis_proyectos.jpg" },
+          { title: "EL DÍA QUE TE PEDÍ QUE FUERAS MI NOVIA", desc: "Detrás de este momento hubo nervios, ilusión y un solo deseo: que dijeras que sí. Preparé cada detalle pensando en ti, imaginando tu reacción y soñando con el momento en que nuestras historias dejarían de ser dos para comenzar a escribir una juntos.", file: "videos/deporte.mp4", cat: "Hobbies", img: "fotos/deporte.jpg" }
+        ]
+      },
+      her: {
+        logo: "NETFLIX - ELLA",
+        avatar: "fotos/perfil_ella.jpg",
+        bannerVideo: "videos/banner_ella.mp4", // Video principal para Ella
+        bannerTitle: "EL AMOR DE MI VIDA",
+        bannerDesc: "La persona que llegó a mi historia sin avisar y que, poco a poco, terminó convirtiéndose en la parte más bonita de ella. La que hizo que mis días fueran diferentes, que mis pensamientos tuvieran tu nombre y que mi corazón encontrara un lugar al que siempre quiere volver. Mi lugar favorito, mi persona favorita y la historia que, si pudiera elegir una y otra vez, siempre elegiría vivir contigo.",
+        sectionTitle: "Tus Favoritos Guardados",
+        categories: ['Inicio', 'Estudios', 'Favoritos'],
+        movies: [
+          { title: "1.TODO LO QUE AMO DE TI", desc: "Tu sonrisa, tu mirada, tu forma de ser y esos pequeños detalles que quizás tú no notas, pero que para mí significan el mundo entero. Hay tantas cosas que amo de ti que podría pasarme la vida descubriéndolas una y otra vez.", file: "videos/ella_feliz.mp4", cat: "Favoritos", img: "fotos/ella_feliz.jpg" },
+          { title: "2. LAS PEQUEÑAS COSAS QUE TE HACEN TÚ", desc: "La manera en que sonríes, cómo me miras, tus ocurrencias, tus abrazos y hasta esas pequeñas manías que te hacen única. Son todas esas cosas, incluso las más pequeñas, las que hicieron que me enamorara de ti sin darme cuenta.", file: "videos/hobbies_ella.mp4", cat: "Estudios", img: "fotos/hobbies_ella.jpg" }
+        ]
+      }
+    };
+
+    function playProfileMusic(profile) {
+      stopAllMusic();
+      if(isMuted) return;
+      const track = document.getElementById(`audio-${profile}`);
+      if(track) {
+        track.volume = 0.3;
+        track.play().catch(e => console.log("Audio en espera de interacción"));
+      }
+    }
+
+    function stopAllMusic() {
+      ['me', 'her', 'us'].forEach(p => {
+        const track = document.getElementById(`audio-${p}`);
+        if(track) track.pause();
+      });
+    }
+
+    function toggleMuteMenu() {
+      isMuted = !isMuted;
+      const icon = document.getElementById('mute-icon');
+      if(isMuted) {
+        stopAllMusic();
+        icon.setAttribute('data-lucide', 'volume-x');
+      } else {
+        playProfileMusic(currentProfile);
+        icon.setAttribute('data-lucide', 'volume-2');
+      }
+      lucide.createIcons();
+    }
+
+    function showView(profile) {
+      currentProfile = profile;
+      const data = profileData[profile];
+
+      document.getElementById('profile-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      // Actualizar interfaz inmersiva de textos
+      document.getElementById('app-logo-text').innerText = data.logo;
+      document.getElementById('nav-avatar').src = data.avatar;
+      document.getElementById('banner-title').innerText = data.bannerTitle;
+      document.getElementById('banner-desc').innerText = data.bannerDesc;
+      document.getElementById('section-title').innerText = data.sectionTitle;
+
+      // CAMBIO CLAVE: Cargar dinámicamente el video del banner asignado al perfil
+      const bannerPlayer = document.getElementById('banner-video');
+      const bannerSource = document.getElementById('banner-video-source');
+      bannerSource.src = data.bannerVideo;
+      bannerPlayer.load();
+      bannerPlayer.play().catch(err => console.log("Auto-play del banner bloqueado hasta interacción"));
+
+      playProfileMusic(profile);
+
+      const tabsContainer = document.getElementById('category-tabs');
+      tabsContainer.innerHTML = "";
+      data.categories.forEach((cat, idx) => {
+        const activeClass = idx === 0 ? 'active text-white' : 'text-zinc-400 hover:text-gray-200';
+        tabsContainer.innerHTML += `
+          <li>
+            <button type="button" onclick="filterCategory('${cat}', this)" class="tab-btn ${activeClass} transition text-xs sm:text-sm font-medium">${cat}</button>
+          </li>
+        `;
+      });
+
+      renderGrid(data.movies);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderGrid(movies) {
+      const grid = document.getElementById('movie-grid');
+      grid.innerHTML = "";
+      movies.forEach((movie, index) => {
+        grid.innerHTML += `
+          <button type="button" data-cat="${movie.cat}" class="movie-card relative rounded-md overflow-hidden aspect-[16/10] bg-zinc-900 text-left border border-zinc-800/40" onclick="openMovie(${index})">
+            <img class="absolute inset-0 w-full h-full object-cover opacity-90" src="${movie.img}" alt="${movie.title}">
+            <div class="absolute inset-0 flex items-center justify-center bg-black/10 hover:bg-black/50 transition-all duration-300">
+              <div class="w-10 h-10 rounded-full border border-white/60 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                 <i data-lucide="play" class="w-4 h-4 text-white fill-current translate-x-0.5"></i>
+              </div>
+            </div>
+            <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black via-black/80 to-transparent">
+              <span class="font-medium text-xs md:text-sm text-zinc-200 block truncate">${movie.title}</span>
+            </div>
+          </button>
+        `;
+      });
+      lucide.createIcons();
+    }
+
+    function filterCategory(category, button) {
+      const tabs = button.parentElement.parentElement.querySelectorAll('button');
+      tabs.forEach(tab => {
+        tab.classList.remove('active', 'text-white');
+        tab.classList.add('text-zinc-400');
+      });
+      button.classList.add('active', 'text-white');
+
+      const cards = document.getElementById('movie-grid').children;
+      for (let card of cards) {
+        const cardCat = card.getAttribute('data-cat');
+        if (category === 'Inicio' || cardCat === category) card.classList.remove('hidden');
+        else card.classList.add('hidden');
+      }
+    }
+
+    function openMovie(index) {
+      stopAllMusic();
+      const movie = profileData[currentProfile].movies[index];
+      if (!movie) return;
+
+      document.getElementById('modal-title').innerText = movie.title;
+      document.getElementById('modal-desc').innerText = movie.desc;
+      
+      const player = document.getElementById('modal-video');
+      const source = document.getElementById('video-source');
+      
+      source.src = movie.file;
+      player.load();
+      player.play().catch(err => console.log("Auto-play retenido"));
+
+      document.getElementById('modal').classList.remove('hidden');
+      document.getElementById('modal').classList.add('flex');
+    }
+
+    function closeMovie() {
+      const modal = document.getElementById('modal');
+      const player = document.getElementById('modal-video');
+      player.pause();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      playProfileMusic(currentProfile);
+    }
+
+    function backToProfiles() {
+      stopAllMusic();
+      // Pausar el video del banner al regresar a la selección
+      document.getElementById('banner-video').pause();
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('profile-view').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
